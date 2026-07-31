@@ -4,8 +4,7 @@ set backspace=indent,eol,start
 set clipboard=unnamed
 set history=1000
 set colorcolumn=120
-" set conceallevel=1 " Possible source of jankiness from the polyglot plugin
-" collapsing out characters, e.g.: {"key": true} showing as {key: true}, YUCK!
+set conceallevel=0
 
 "no .swp file
 set nobackup
@@ -43,6 +42,10 @@ filetype plugin indent on
 syntax on
 " faster scroll when syntax on
 set lazyredraw
+
+" Reckon I don't care for the csv treatment
+let g:polyglot_disabled = ['csv']
+
 
 " Make sure git is installed
 if empty(glob('~/.vim/autoload/plug.vim'))
