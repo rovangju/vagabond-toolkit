@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+read -p 'Namespace [(default]: ' _NS
+
+_N=$(kubectl get nodes -oname | fzf --prompt="Select node to launch debug pod on ...")
+
+echo "Launching debug pod on ${_N}..."
+
+kubectl debug \
+	"${_N}" \
+	--image mcr.microsoft.com/cbl-mariner/base/core:2.0 \
+	--namespace "${_NS:-default}" \
+	-it \
+	--profile='sysadmin'
+
