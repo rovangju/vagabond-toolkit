@@ -141,5 +141,6 @@ done
 
 export KIND_EXPERIMENTAL_PROVIDER=podman
 #export GPG_TTY=$(tty)
+export PYTHONPYCACHEPREFIX="$HOME/.cache/cpython/"
 export GOPASS_CLIPBOARD_COPY_CMD=pbcopy
 export GOPASS_CLIPBOARD_CLEAR_CMD="echo '' | pbcopy"
