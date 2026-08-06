@@ -7,8 +7,9 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
 fi
 
 [[ ! -d /opt/homebrew/bin ]] || export PATH=/opt/homebrew/bin:$(/opt/homebrew/bin/brew --prefix)/opt/coreutils/libexec/gnubin:${PATH}
+[[ ! -d /home/linuxbrew/.linuxbrew/sbin ]] || export PATH="/home/linuxbrew/.linuxbrew/sbin:$PATH"
+[[ ! -d /home/linuxbrew/.linuxbrew/bin ]] || export PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
 [[ ! -d ${HOME}/.docker/bin ]] || export PATH=${HOME}/.docker/bin:${PATH}
-[[ ! -d ${HOME}/bin ]] || export PATH=${HOME}/bin:${PATH}
 [[ ! -f /usr/local/share/antigen/antigen.zsh ]] || source /usr/local/share/antigen/antigen.zsh
 [[ ! -f /usr/share/zsh-antigen/antigen.zsh ]] || source /usr/share/zsh-antigen/antigen.zsh
 [[ ! -f /opt/homebrew/share/antigen/antigen.zsh ]] || source /opt/homebrew/share/antigen/antigen.zsh
@@ -36,8 +37,6 @@ alias fdate="date +\"%Y%m%dT%H%M%S\""
 export EDITOR=vim
 export FZF_DEFAULT_COMMAND="find . -type f -not -path '*/\.git/*'"
 
-export PYTHONPYCACHEPREFIX="$HOME/.cache/cpython/"
-
 if test -d "$HOME/.kube/configs"; then
 	for file in $(find $HOME/.kube/configs -type f); do
 		export KUBECONFIG="$KUBECONFIG:$file"
@@ -62,11 +61,11 @@ if type brew &>/dev/null; then
 	compinit
 fi
 
-
-BASE16_SHELL="$HOME/.config/base16-shell"
+BASE16_SHELL="$HOME/.config/base16-shell/"
 [ -n "$PS1" ] && \
-	[ -s "$BASE16_SHELL/profile_helper.sh" ] && \
-		source "$BASE16_SHELL/profile_helper.sh"
+    [ -s "$BASE16_SHELL/profile_helper.sh" ] && \
+        source "$BASE16_SHELL/profile_helper.sh"
+
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.os.zsh ]] || source ~/.os.zsh
@@ -85,88 +84,17 @@ wx() {
 	curl -H "Accept-Language: ${LANG%_*}" --compressed "$request"
 }
 
-rando() {
-	if [[ ! ${1} ]] && echo "Password length required" && return 1;
+# >>> conda initialize >>>
 
-	tr -dc '[:alnum:][:punct:]' < /dev/urandom | head -c ${1}
-}
-
-# https://docs.microsoft.com/en-us/cli/azure/ext/azure-devops/repos/pr?view=azure-cli-latest#ext_azure_devops_az_repos_pr_create
-aprl() {
-	az repos pr list --output table --project ${@}
-	# @TODO: Make more fancy with jq
-}
-
-aprc() {
-	# @TODO: reviewers ?
-	az repos pr create \
-		--draft \
-		--open \
-		--squash \
-		--target-branch ${@}
-	}
-
-apro() {
-	# @TODO: Use FZF with list
-	[[ ! ${1} ]] && echo "Pull request ID required (try aprl)" && return 1;
-
-	az repos pr show \
-		--id ${1} \
-		--open \
-		--output none
-	}
-
-awsp() {
-	local profile=$(aws configure list-profiles | sort | fzf --height="30%" --header="PROFILES" --prompt "Filter >" --reverse)
-	export AWS_PROFILE=$profile
-}
-awsl() {
-	awsp
-	aws sso login --profile "${AWS_PROFILE}"
-}
-
-
-up () {
-	if [[ ${1:-} == .git ]]
-	then
-		uptogit
-		return
-	fi
-	newdir="${PWD%/*}"
-	until [[ $newdir == "" ]] || [[ ${newdir##*/} =~ ${1:-.} ]]
-	do
-		newdir=${newdir%/*}
-	done
-	if [[ $newdir == "" ]] || [[ $newdir == "/" ]]
-	then
-		echo "Could not find match for $1" >&2
-		return 1
-	fi
-	cd "$newdir"
-}
-
-down () {
-	local dest
-	dest=$( find . -not -name "." -name ".*" -prune -o -type d -print | fzf --select-1 --query "${*}" )
-	if [[ -z "$dest" ]]
-	then
-		return 1
-	fi
-	echo "cd $( readlink -f $dest )" >&2
-	cd "$dest"
-}
-
-
-# Keep this before fzf
+# Keep this before fzf 
 bindkey -v
 export keytimeout=1
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 autoload -U +X bashcompinit && bashcompinit
-complete -o nospace -C /opt/homebrew/bin/vault vault
 
-# Enable vim mode cursor changing
+# Enable vim mode cursor changing 
 cursor_mode() {
 		# See https://ttssh2.osdn.jp/manual/4/en/usage/tips/vim.html for cursor shapes
 		cursor_block='\e[2 q'
@@ -211,7 +139,7 @@ for km in viopp visual; do
 	done
 done
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
+export KIND_EXPERIMENTAL_PROVIDER=podman
+#export GPG_TTY=$(tty)
+export GOPASS_CLIPBOARD_COPY_CMD=pbcopy
+export GOPASS_CLIPBOARD_CLEAR_CMD="echo '' | pbcopy"
