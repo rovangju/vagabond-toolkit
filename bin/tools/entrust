@@ -1,0 +1,18 @@
+#!/usr/bin/env zsh
+
+set -eo pipefail
+#set -x
+
+if [ "$1$2$3" != "" ]; then
+	grid="${1} ${2} ${3}"
+else
+	read "grid?Enter Coordinates: ";
+fi
+
+pin=$(gopass show -o entrust PVN)
+
+for i in ${=grid}; do
+	pin+=$(gopass show -o entrust "${i:u}")
+done
+
+echo -n ${pin}

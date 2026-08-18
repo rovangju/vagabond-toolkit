@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PODMAN_SOCK="${PODMAN_SOCK:-/run/user/$(id -u)/podman/podman.sock}"
+
+if [ ! -S "${PODMAN_SOCK}" ]; then
+  echo "Starting podman socket service..." >&2
+  podman system service --time=0 "unix://${PODMAN_SOCK}" &>/dev/null &
+  sleep 1
+fi
+
+act "$@"
