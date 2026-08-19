@@ -20,6 +20,13 @@
       "ref": "main",
       "source": "skills/productivity/wait-what",
       "destination": "commands/wait-what"
+    },
+    {
+      "name": "mattpocock-skills",
+      "repository": "https://github.com/mattpocock/skills.git",
+      "ref": "main",
+      "source": "skills/engineering/grill-with-docs",
+      "destination": "commands/grill-with-docs"
     }
   ]
 }
