@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Opens a browser-based Azure CLI login from WSL using a different Windows Domain account.
+# Azure CLI passes the authentication URL to this script through the BROWSER environment variable.
+# The script then uses Windows runas.exe to launch Microsoft Edge under AZ_RUNAS_USER.
+#
+# Prerequisites:
+#   - Microsoft Edge installed in one of the paths below
+#   - iconv, base64, and wslpath available
+#
+# Usage:
+#   AZ_RUNAS_USER='CONTOSO\other.user' \
+#   BROWSER="$HOME/.local/az-runas-browser/az-runas-open %s" \
+#   az login
+
+# Configuration
+WORK_DIR='/mnt/c/Users/Public/az-runas-browser'
+PS_SCRIPT="$WORK_DIR/open-azure-login.ps1"
+RUNAS_EXE='/mnt/c/Windows/System32/runas.exe'
+POWERSHELL_EXE='C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+
+EDGE_PATHS=(
+    '/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+    '/mnt/c/Program Files/Microsoft/Edge/Application/msedge.exe'
+)
+
+# Validate input
+: "${AZ_RUNAS_USER:?Set AZ_RUNAS_USER, e.g. CONTOSO\\other.user}"
+[[ $# -eq 1 ]] || {
+    printf 'Usage: %s <URL>\n' "$0" >&2
+    exit 1
+}
+
+url="$1"
+
+# Find Microsoft Edge
+edge=''
+
+for path in "${EDGE_PATHS[@]}"; do
+    if [[ -f "$path" ]]; then
+        edge="$(wslpath -w "$path")"
+        break
+    fi
+done
+
+[[ -n "$edge" ]] || {
+    printf 'ERROR: Microsoft Edge was not found.\n' >&2
+    exit 1
+}
+
+mkdir -p "$WORK_DIR"
+
+ps_script_windows="$(wslpath -w "$PS_SCRIPT")"
+
+# Encode the URL to avoid command-line quoting and length issues.
+url_base64="$(
+    printf '%s' "$url" |
+        iconv -f UTF-8 -t UTF-16LE |
+        base64 |
+        tr -d '\r\n'
+)"
+
+# Keep this heredoc quoted so Bash does not interpret PowerShell syntax.
+{
+    printf "\$urlBase64 = '%s'\n" "$url_base64"
+    printf "\$edge = '%s'\n" "$edge"
+
+    cat <<'POWERSHELL'
+$ErrorActionPreference = 'Stop'
+
+$url = [Text.Encoding]::Unicode.GetString(
+    [Convert]::FromBase64String($urlBase64)
+)
+
+Start-Process `
+    -FilePath $edge `
+    -ArgumentList @('--new-window', $url) `
+    -ErrorAction Stop
+POWERSHELL
+} > "$PS_SCRIPT"
+
+# Launch Edge under the alternate Windows account.
+"$RUNAS_EXE" \
+    /profile \
+    "/user:${AZ_RUNAS_USER}" \
+    "$POWERSHELL_EXE -NoProfile -ExecutionPolicy Bypass -File \"$ps_script_windows\""
