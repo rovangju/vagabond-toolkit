@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+usage() {
+  printf '%s\n' \
+    'Usage: add-item [--description DESCRIPTION --slug SLUG]' \
+    '' \
+    'Add an open item to .ai/local-todos.yaml. When no arguments are supplied,' \
+    'the description is opened in $EDITOR (or vim), then the slug is requested.'
+}
+
+description=''
+slug=''
+has_description=false
+has_slug=false
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --description)
+      if [ "$#" -lt 2 ]; then
+        printf '%s\n' 'Error: --description requires a value.' >&2
+        exit 1
+      fi
+      if [ "$has_description" = true ]; then
+        printf '%s\n' 'Error: --description may only be supplied once.' >&2
+        exit 1
+      fi
+      description=$2
+      has_description=true
+      shift 2
+      ;;
+    --slug)
+      if [ "$#" -lt 2 ]; then
+        printf '%s\n' 'Error: --slug requires a value.' >&2
+        exit 1
+      fi
+      if [ "$has_slug" = true ]; then
+        printf '%s\n' 'Error: --slug may only be supplied once.' >&2
+        exit 1
+      fi
+      slug=$2
+      has_slug=true
+      shift 2
+      ;;
+    --help|-h)
+      usage
+      exit 0
+      ;;
+    *)
+      printf 'Error: unknown argument: %s\n' "$1" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+if [ "$has_description" != "$has_slug" ]; then
+  printf '%s\n' 'Error: --description and --slug must be supplied together.' >&2
+  exit 1
+fi
+
+if [ "$has_description" = false ]; then
+  description_file=$(mktemp "${TMPDIR:-/tmp}/add-item.XXXXXX")
+  trap 'rm -f "$description_file"' EXIT
+  ${EDITOR:-vim} "$description_file"
+  description=$(<"$description_file")
+  read -r -p 'Slug: ' slug
+fi
+
+if [ -z "$description" ] || [ -z "$slug" ]; then
+  printf '%s\n' 'Error: description and slug must not be blank.' >&2
+  exit 1
+fi
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+todo_file="$script_dir/local-todos.yaml"
+
+if ! command -v yq >/dev/null 2>&1; then
+  printf '%s\n' 'Error: yq is required but was not found on PATH.' >&2
+  exit 1
+fi
+
+DESCRIPTION=$description SLUG=$slug yq -i \
+  '.items += [{"item": strenv(DESCRIPTION), "slug": strenv(SLUG), "status": "open"}]' \
+  "$todo_file"
+
+printf 'Added item: %s\n' "$slug"

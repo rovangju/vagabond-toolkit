@@ -1,0 +1,33 @@
+version: 1
+commands:
+  - id: list-local-items
+    match: "list show local todos work-items"
+    run: >-
+      yq -o=json -I=0 '.items'
+      .ai/local-todos.yaml
+    input: "none"
+    output: "compact JSON array of local item records"
+    effects: "read-only"
+    confirm: false
+
+  - id: show-azure-devops-item
+    match: "show inspect Azure DevOps work item"
+    run: >-
+      az boards work-item show
+      --id {remote_id}
+      --org "$(yq -r '.options.remote.organization' .ai/local-todos.yaml)"
+      --project "$(yq -r '.options.remote.project' .ai/local-todos.yaml)"
+      --output json
+    input: "remote_id"
+    effects: "read-only, network"
+    confirm: false
+
+  - id: show-github-issue
+    match: "show inspect GitHub issue"
+    run: >-
+      gh issue view {remote_id}
+      --repo "$(yq -r '.options.remote.repository' .ai/local-todos.yaml)"
+      --json number,title,body,state,assignees,url
+    input: "remote_id"
+    effects: "read-only, network"
+    confirm: false

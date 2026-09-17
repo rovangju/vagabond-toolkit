@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+
+# setup: symlink the local-loop toolkit into the directory you run it from.
+#
+# Links the toolkit files (command-index.yaml, add-item, README.md) into $PWD
+# so AI tools find them in a project directory. Re-runs never clobber existing
+# names, and the template, personal todo state, and this script are never linked.
+
+set -euo pipefail
+
+# The toolkit's own directory, resolved from this script's location so setup
+# behaves the same however it is invoked (absolute path, relative, or PATH).
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DEST_DIR="$(pwd)"
+
+# Running inside the toolkit directory would just link files onto themselves.
+if [ "$SCRIPT_DIR" = "$DEST_DIR" ]; then
+  echo "setup: already in the toolkit directory ($SCRIPT_DIR); nothing to link." >&2
+  exit 0
+fi
+
+# Link each regular file in the toolkit; the plain * glob also skips dotfiles.
+for path in "$SCRIPT_DIR"/*; do
+  [ -f "$path" ] || continue
+  name="$(basename "$path")"
+  # Never linked: this script, the template, and personal todo state.
+  case "$name" in
+    setup | local-todos.yaml | local-todos.example.yaml)
+      continue
+      ;;
+  esac
+
+  dest="$DEST_DIR/$name"
+  # Skip anything already present (file or symlink, even broken), so re-runs
+  # only add what is missing and never clobber existing project files.
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    echo "setup: skip $name (already exists in $DEST_DIR)" >&2
+    continue
+  fi
+
+  ln -s "$path" "$dest"
+  echo "setup: linked $name -> $path"
+done

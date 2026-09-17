@@ -1,0 +1,17 @@
+options:
+  provider: azure-devops
+  remote:
+    organization: https://dev.azure.com/<org>
+    project: ETL
+  # Local statuses, nothing to do with upstream
+  statuses:
+    - open
+    - wip
+    - done
+  assignee: me@domain.com
+items:
+  - item: >-
+      In the dealertrack mapping, if the custno field is empty, clear out the phone number fields (so they're empty). This is to support an old process requiring legacy. Add a synthetic test to the test data and an assertion/validation check in the test_dealertrack_mappers.py.
+    slug: dealertrack-1
+    remote_id: 160
+    status: done
