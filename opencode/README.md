@@ -4,8 +4,10 @@ This directory is intended to be symlinked into `~/.config/opencode` by folder.
 
 ## Local resources
 
+- `AGENTS.md`
 - `agents/`
 - `commands/`
+- `memories/`
 - `prompts/`
 - `skills/`
 - `tui.json`
@@ -13,6 +15,12 @@ This directory is intended to be symlinked into `~/.config/opencode` by folder.
 Run `./scripts/setup.sh` to link these resources into
 `~/.config/opencode`. It replaces only empty existing directories and otherwise
 fails without modifying an existing path.
+
+### Memory
+
+`AGENTS.md` defines the memory workflow. The `memories/` folder stores markdown
+memory files: one behavior per file, with frontmatter (`name`, `description`,
+`metadata.type`), then the rule, a **Why:** line, and a **How to apply:** line.
 
 ## Curated third-party resources
 

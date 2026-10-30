@@ -3,8 +3,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OPENCODE_CONFIG_DIR="$HOME/.config/opencode"
-RESOURCES=(agents commands prompts skills)
-FILES=(tui.json)
+RESOURCES=(agents commands memories prompts skills)
+FILES=(AGENTS.md tui.json)
 
 link_resource() {
   local resource source destination
