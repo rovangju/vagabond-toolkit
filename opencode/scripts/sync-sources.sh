@@ -21,8 +21,8 @@ if [[ $# -ne 0 ]]; then
 fi
 
 sync_source() {
-  local name="$1" repository="$2" ref="$3" source="$4" destination="$5"
-  local checkout="$CACHE_DIR/$name" source_path destination_path
+  local name="$1" repository="$2" ref="$3" source="$4" destination="$5" transform="${6:-}"
+  local checkout="$CACHE_DIR/$name" source_path destination_path transform_script
 
   [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || {
     printf 'Invalid source name: %s\n' "$name" >&2
@@ -68,6 +68,19 @@ sync_source() {
     rsync -a "$source_path" "$destination_path"
   fi
   printf 'Synced %s -> %s\n' "$source" "$destination"
+
+  if [[ -n "$transform" ]]; then
+    [[ "$transform" != /* && "$transform" != *".."* ]] || {
+      printf 'Invalid transform path: %s\n' "$transform" >&2
+      return 1
+    }
+    transform_script="$ROOT/$transform"
+    [[ -x "$transform_script" ]] || {
+      printf 'Transform not found or not executable: %s\n' "$transform_script" >&2
+      return 1
+    }
+    "$transform_script" "$destination_path"
+  fi
 }
 
 [[ -f "$MANIFEST" ]] || {
@@ -96,5 +109,6 @@ while IFS= read -r entry; do
   ref="$(jq -r '.ref' <<< "$entry")"
   source="$(jq -r '.source' <<< "$entry")"
   destination="$(jq -r '.destination' <<< "$entry")"
-  sync_source "$name" "$repository" "$ref" "$source" "$destination"
+  transform="$(jq -r '.transform // ""' <<< "$entry")"
+  sync_source "$name" "$repository" "$ref" "$source" "$destination" "$transform"
 done < <(jq -c '.sources[]' "$MANIFEST")

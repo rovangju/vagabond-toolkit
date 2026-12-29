@@ -27,6 +27,14 @@
       "ref": "main",
       "source": "skills/engineering/grill-with-docs",
       "destination": "commands/grill-with-docs"
+    },
+    {
+      "name": "impeccable",
+      "repository": "https://github.com/pbakaus/impeccable.git",
+      "ref": "skill-v4.13.16",
+      "source": "plugin/skills/impeccable",
+      "destination": "skills/impeccable",
+      "transform": "scripts/transforms/impeccable.sh"
     }
   ]
 }
