@@ -1,1 +1,9 @@
 .cache/
+
+# Agent memory files are personal state, not repo content: ignored by default.
+# A memory file must be explicitly allowed here (negation pattern) to be committed
+# and synced across systems. Add !memories/<file>.md when a memory should travel.
+memories/*
+!memories/branch-prefix-jrovang.md
+!memories/feedback-no-ai-tells-in-prose.md
+!memories/feedback-use-simplified-technical-english.md
